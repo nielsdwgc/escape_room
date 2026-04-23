@@ -1,6 +1,13 @@
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 
 public class Room {
+
+    private static final String NORTH = "n";
+    private static final String SOUTH = "s";
+    private static final String EAST = "o";
+    private static final String WEST = "w";
 
     // Name des Raums
     private String name;
@@ -8,11 +15,8 @@ public class Room {
     // Beschreibung des Raums
     private String description;
 
-    // Nachbarräume in die vier Himmelsrichtungen
-    private Room north;
-    private Room south;
-    private Room east;
-    private Room west;
+    // Nachbarräume nach Richtungs-Kürzel (n/s/o/w)
+    private Map<String, Room> exits;
 
     /**
      * Konstruktor:
@@ -21,6 +25,7 @@ public class Room {
     public Room(String name, String description) {
         this.name = name;
         this.description = description;
+        this.exits = new HashMap<>();
     }
 
     /**
@@ -42,31 +47,19 @@ public class Room {
      * Diese Methode kann später nützlich sein.
      */
     public void setExits(Room north, Room south, Room east, Room west) {
-        this.north = north;
-        this.south = south;
-        this.east = east;
-        this.west = west;
+        setExit(NORTH, north);
+        setExit(SOUTH, south);
+        setExit(EAST, east);
+        setExit(WEST, west);
     }
 
     /**
      * Setzt genau einen Ausgang in einer Richtung.
      */
     public void setExit(String direction, Room room) {
-
-        if (direction.equals("n")) {
-            north = room;
-        }
-
-        if (direction.equals("s")) {
-            south = room;
-        }
-
-        if (direction.equals("o")) {
-            east = room;
-        }
-
-        if (direction.equals("w")) {
-            west = room;
+        String normalizedDirection = normalizeDirection(direction);
+        if (normalizedDirection != null) {
+            exits.put(normalizedDirection, room);
         }
     }
 
@@ -75,40 +68,38 @@ public class Room {
      * Falls es dort keinen Ausgang gibt, wird null zurückgegeben.
      */
     public Room getExit(String direction) {
-
-      switch (direction) {
-        case "n":
-          return north;
-        case "s":
-          return south;
-        case "o":
-          return east;
-        case "w":
-          return west;
-      }
-
-      return null;
+        String normalizedDirection = normalizeDirection(direction);
+        if (normalizedDirection == null) {
+            return null;
+        }
+        return exits.get(normalizedDirection);
     }
 
     public ArrayList<Room> getNeighbors() {
         ArrayList<Room> neighbors = new ArrayList<>();
+        String[] orderedDirections = {NORTH, SOUTH, EAST, WEST};
 
-        if (north != null) {
-            neighbors.add(north);
-        }
-
-        if (south != null) {
-            neighbors.add(south);
-        }
-
-        if (east != null) {
-            neighbors.add(east);
-        }
-
-        if (west != null) {
-            neighbors.add(west);
+        for (String direction : orderedDirections) {
+            Room neighbor = exits.get(direction);
+            if (neighbor != null) {
+                neighbors.add(neighbor);
+            }
         }
 
         return neighbors;
+    }
+
+    private String normalizeDirection(String direction) {
+        if (direction == null) {
+            return null;
+        }
+
+        String normalized = direction.trim().toLowerCase();
+
+        if (normalized.equals(NORTH) || normalized.equals(SOUTH) || normalized.equals(EAST) || normalized.equals(WEST)) {
+            return normalized;
+        }
+
+        return null;
     }
 }
